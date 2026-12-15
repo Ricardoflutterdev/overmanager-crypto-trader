@@ -14,8 +14,6 @@ service-account*.json
 # ---------------------------------------------------------------- ESTADO LOCAL
 # La papelera y el estado del dashboard son de esta maquina, no del repo
 state/
-!state/.gitkeep
-!state/results/
 *.log
 
 # ---------------------------------------------------------------- ENTORNO
