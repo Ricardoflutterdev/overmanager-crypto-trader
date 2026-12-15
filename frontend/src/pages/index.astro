@@ -1,0 +1,267 @@
+---
+import Layout from "../layouts/Layout.astro";
+import TopBar from "../components/TopBar.astro";
+import PanelCard from "../components/PanelCard.astro";
+import PipelineSteps from "../components/PipelineSteps.astro";
+import PlanOperacion from "../components/PlanOperacion.astro";
+import TimeMachine from "../components/TimeMachine.astro";
+import Regla from "../components/Regla.astro";
+import Cartera from "../components/Cartera.astro";
+import Escaner from "../components/Escaner.astro";
+import Backtest from "../components/Backtest.astro";
+import HistoriaRegla from "../components/HistoriaRegla.astro";
+import Operaciones from "../components/Operaciones.astro";
+import Metodologia from "../components/Metodologia.astro";
+
+import { getBotState, getBacktest } from "../lib/state";
+import { num, price, pct, clockUTC, signClass } from "../lib/format";
+
+const state = await getBotState();
+const backtest = await getBacktest();
+
+if (!state) {
+  // Sin estado: se informa con honestidad en vez de inventar cifras.
+  Astro.response.status = 503;
+}
+
+const pipeline = state?.pipeline ?? {};
+const steps = pipeline?.steps ?? {};
+const scan = steps?.escaneo ?? {};
+const plan = steps?.plan ?? {};
+const tm = steps?.time_machine ?? {};
+const size = steps?.tamano ?? {};
+const risk = steps?.riesgo ?? {};
+const execution = steps?.ejecucion ?? {};
+const ticker = steps?.mercado?.ticker ?? {};
+
+const symbol = state?.symbol ?? "BTCUSDT";
+const displaySymbol = symbol.replace("USDT", "/USDT");
+const asOf = state?.as_of ?? pipeline?.as_of ?? null;
+const paper = state?.config?.paper !== false;
+
+const setups: string[] = scan?.setups ?? [];
+const rsi = scan?.metricas?.rsi;
+const rsiPrev = scan?.metricas?.rsi_prev;
+const cierreCount = setups.length;
+
+const equity = state?.cartera?.equity_usdt ?? 0;
+const cash = state?.cartera?.cash ?? 0;
+const startEquity = state?.cartera?.start_equity ?? equity;
+const variacion = startEquity > 0 ? ((equity - startEquity) / startEquity) * 100 : 0;
+
+const pTarget = (tm?.mc?.p_target ?? 0) * 100;
+const mcRet = tm?.mc?.avg_R ?? 0;
+
+const escanerHits = state?.universo?.hits ?? [];
+
+const simbolosBacktest: any[] = backtest?.multi_symbol ?? [];
+const mejorPar = simbolosBacktest.reduce(
+  (acc: any, s: any) =>
+    !acc || Number(s.ret_pct_month ?? -999) > Number(acc.ret_pct_month ?? -999) ? s : acc,
+  null as any,
+);
+---
+
+<Layout>
+  <TopBar symbol={displaySymbol} timestamp={clockUTC(asOf)} paper={paper} />
+
+  <div class="banner">
+    <div class="banner__inner">
+      <span class="banner__bar" aria-hidden="true"></span>
+      <span class="banner__dot" aria-hidden="true"></span>
+      <p>
+        Ordenes sinteticas contra <strong>{displaySymbol} en papel</strong>. Una orden real
+        exige API key, <span class="mono">paper: false</span> y aprobacion del filtro de
+        riesgo. Ninguna cifra de este panel proviene de una cuenta con fondos reales.
+      </p>
+    </div>
+  </div>
+
+  <main class="page stack-24">
+    <!-- Encabezado del panel -->
+    <section class="card">
+      <div class="panel-head">
+        <div class="panel-head__text">
+          <div class="panel-head__eyebrow">Panel operativo / Binance</div>
+          <h1 class="panel-head__title">{displaySymbol}</h1>
+          <p class="panel-head__sub">Lectura de mercado y ejecucion en papel</p>
+        </div>
+        <div class="panel-head__meta">
+          <div class="panel-head__meta-label">Corte de referencia</div>
+          <div class="panel-head__meta-value">{clockUTC(asOf)}</div>
+          <div class="panel-head__meta-note">
+            {state ? "Estado sincronizado con el bot" : "Sin estado disponible"}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPIs -->
+    <section class="kpis">
+      <div class="kpi">
+        <div class="kpi__cat">Mercado</div>
+        <div class="kpi__label">Precio actual</div>
+        <div class="kpi__value">{price(ticker.last)}</div>
+        <div class="kpi__note">USDT · Binance</div>
+        <div class={`kpi__delta ${signClass(ticker.change_pct)}`}>
+          {ticker.change_pct >= 0 ? "↑" : "↓"} {pct(Math.abs(ticker.change_pct ?? 0), 2)} en 24 h
+        </div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi__cat">Mercado</div>
+        <div class="kpi__label">Senal activa</div>
+        <div class="kpi__value kpi__value--sm">
+          {
+            setups.length ? (
+              <span class="chip chip--neutral">{setups[0]}</span>
+            ) : (
+              <span class="chip chip--paper">sin setups</span>
+            )
+          }
+        </div>
+        <div class="kpi__note">
+          RSI {num(rsi, 1)} · {cierreCount} {cierreCount === 1 ? "senal" : "senales"}
+        </div>
+        {
+          rsiPrev !== undefined && rsiPrev !== null && (
+            <div class="kpi__delta muted">RSI previo {num(rsiPrev, 1)}</div>
+          )
+        }
+      </div>
+
+      <div class="kpi">
+        <div class="kpi__cat">Simulacion</div>
+        <div class="kpi__label">Objetivo primero</div>
+        <div class="kpi__value">{pct(pTarget, 1)}</div>
+        <div class="kpi__note">de {num(tm?.mc?.replays ?? 0, 0)} simulaciones</div>
+        <div class="kpi__delta muted">R medio {num(mcRet, 3)}</div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi__cat">Papel</div>
+        <div class="kpi__label">Patrimonio</div>
+        <div class="kpi__value">{num(equity, 2)}</div>
+        <div class="kpi__note">USDT · efectivo {num(cash, 2)}</div>
+        <div class={`kpi__delta ${signClass(variacion)}`}>
+          {variacion > 0 ? "+" : ""}{num(variacion, 2)} % desde el inicio
+        </div>
+      </div>
+    </section>
+
+    <!-- Pipeline + Plan -->
+    <section class="split">
+      <PanelCard title="Pipeline del agente" tag="Papel" tagKind="paper">
+        <PipelineSteps
+          steps={steps}
+          plan={plan}
+          size={size}
+          risk={risk}
+          execution={execution}
+          scan={scan}
+        />
+      </PanelCard>
+
+      <PanelCard title="Plan de la operacion" tag="Papel" tagKind="paper">
+        <PlanOperacion plan={plan} size={size} risk={risk} />
+      </PanelCard>
+    </section>
+
+    <!-- Time Machine + Regla -->
+    <section class="split">
+      <PanelCard
+        title="Time machine · Monte Carlo"
+        tag="Simulado"
+        tagKind="simulated"
+      >
+        <TimeMachine timeMachine={tm} />
+      </PanelCard>
+
+      <PanelCard title="Regla" tag="Historico" tagKind="historical">
+        <Regla estrategia={state?.estrategia} backtest={backtest} />
+      </PanelCard>
+    </section>
+
+    <!-- Cartera + Escaner -->
+    <section class="split">
+      <PanelCard title="Cartera" tag="Papel" tagKind="paper">
+        <Cartera
+          cartera={state?.cartera}
+          curva={state?.curva ?? []}
+          posiciones={state?.posiciones ?? []}
+        />
+      </PanelCard>
+
+      <PanelCard
+        title="Escaner · pares con senal"
+        tag="Mercado"
+        tagKind="market"
+        sub={`${Math.min(3, escanerHits.length)} pares detallados · ${escanerHits.length} pares con senal informada`}
+      >
+        <Escaner universo={state?.universo} />
+      </PanelCard>
+    </section>
+
+    <!-- Backtest + Historia -->
+    <section class="split">
+      <PanelCard
+        title={`Backtest · ${num(backtest?.btc_full?.n ?? 0, 0)} operaciones · ${symbol}`}
+        tag="Historico"
+        tagKind="historical"
+      >
+        <Backtest backtest={backtest} hoy={state?.hoy} />
+      </PanelCard>
+
+      <PanelCard title="Historia de la regla" tag="Historico" tagKind="historical">
+        <HistoriaRegla historial={tm?.historial ?? []} />
+      </PanelCard>
+    </section>
+
+    <!-- Operaciones -->
+    <PanelCard title="Operaciones" tag="Papel" tagKind="paper">
+      <Operaciones
+        operaciones={state?.operaciones ?? []}
+        config={state?.config}
+        cartera={state?.cartera}
+      />
+    </PanelCard>
+
+    <!-- Metodologia -->
+    <section class="card">
+      <div class="card__head">
+        <h2 class="card__title">Notas de metodologia</h2>
+      </div>
+      <div class="card__body">
+        <Metodologia config={state?.config} pipeline={pipeline} />
+        {
+          mejorPar && (
+            <div class="note" style="margin-top:16px;">
+              <strong>El objetivo de 1 USD al mes con 10 USD no se alcanza con esta familia
+              de reglas.</strong> La mejor media medida es{" "}
+              <span class="mono">
+                {pct(mejorPar.ret_pct_month ?? 0, 2, true)}/mes
+              </span>{" "}
+              en {mejorPar.symbol}. Con una comision de ida y vuelta cercana al 0,2 % del
+              capital, el cuello de botella es aritmetico, no de estrategia.
+            </div>
+          )
+        }
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>
+        Overmanager · Bot Cripto · panel publico de demostracion. Modo papel: no ejecuta
+        operaciones reales ni custodia fondos. Los datos provienen de la API publica de
+        Binance.
+      </p>
+      <p>
+        Informacion tecnica y estadistica historica. No es asesoramiento financiero ni una
+        recomendacion de inversion.
+      </p>
+      <p>
+        Ultimo corte: {clockUTC(asOf)} · Fuente: Binance · Generado con Astro.
+      </p>
+    </footer>
+  </main>
+</Layout>

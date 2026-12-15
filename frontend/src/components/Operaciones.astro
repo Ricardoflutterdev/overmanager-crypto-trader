@@ -1,0 +1,67 @@
+---
+import { num, price, pct, rValue, signClass } from "../lib/format";
+
+interface Props {
+  operaciones: any[];
+  config: any;
+  cartera: any;
+}
+
+const { operaciones, config, cartera } = Astro.props;
+const filas = operaciones ?? [];
+---
+
+{
+  filas.length === 0 ? (
+    <div class="empty">
+      <div class="empty__title">— No hay registros verificables para mostrar</div>
+      <p class="empty__note">
+        Este panel no informa de una operacion real ni de su disponibilidad. El modo
+        papel simula la orden; ejecutarla en Binance exige API key,{" "}
+        <span class="mono">paper: false</span> y aprobacion del filtro de riesgo.
+      </p>
+    </div>
+  ) : (
+    <div class="table-wrap">
+      <table class="table--stack">
+        <thead>
+          <tr>
+            <th>Fecha UTC</th>
+            <th>Par</th>
+            <th>Lado / Estado</th>
+            <th class="num">Cantidad</th>
+            <th class="num">Entrada</th>
+            <th class="num">Stop</th>
+            <th class="num">Objetivo</th>
+            <th class="num">P&amp;L</th>
+          </tr>
+        </thead>
+        <tbody>
+          {filas.map((o: any) => (
+            <tr>
+              <td data-label="Fecha UTC" class="mono">{o.date ?? o.at ?? "—"}</td>
+              <td data-label="Par" class="mono">{o.symbol ?? "—"}</td>
+              <td data-label="Lado / Estado">
+                <span class="chip chip--paper">{o.side ?? o.estado ?? "—"}</span>
+              </td>
+              <td data-label="Cantidad" class="num">{num(o.qty ?? 0, 5)}</td>
+              <td data-label="Entrada" class="num">{price(o.entry)}</td>
+              <td data-label="Stop" class="num">{price(o.stop)}</td>
+              <td data-label="Objetivo" class="num">{price(o.target)}</td>
+              <td data-label="P&amp;L" class={`num ${signClass(o.pnl_usdt ?? o.r)}`}>
+                {o.r !== undefined ? rValue(o.r) : pct(o.pnl_usdt ?? 0, 2, true)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+<p class="muted" style="font-size:12px; margin-top:12px;">
+  Modo papel · capital de <span class="mono">{num(config?.budget_usdt ?? cartera?.start_equity ?? 0, 2)} USDT</span>
+  · riesgo por operacion <span class="mono">{num(config?.risk_per_trade_pct ?? 0, 1)} %</span>
+  · maximo <span class="mono">{num(config?.max_trades_per_day ?? 0, 0)}</span> operaciones por dia
+  · perdida diaria maxima <span class="mono">{num(config?.max_daily_loss_usdt ?? 0, 2)} USDT</span>
+</p>

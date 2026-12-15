@@ -1,0 +1,75 @@
+---
+import { num, price, pct, signClass } from "../lib/format";
+
+interface Props {
+  universo: any;
+}
+
+const { universo } = Astro.props;
+
+const hits: any[] = universo?.hits ?? [];
+const todos: any[] = universo?.all ?? [];
+
+// Detalle de los 3 primeros pares con setups; el resto queda en el conteo.
+const detallado = hits.slice(0, 3);
+
+function setupClass(s: string): string {
+  const t = (s ?? "").toLowerCase();
+  if (t.includes("oversold")) return "chip--neutral";
+  if (t.includes("reclaim") || t.includes("breakout") || t.includes("momentum"))
+    return "chip--symbol";
+  if (t.includes("rejected")) return "chip--warn";
+  return "chip--paper";
+}
+---
+
+<div class="table-wrap">
+  <table class="table--stack">
+    <thead>
+      <tr>
+        <th>Par</th>
+        <th>Senales</th>
+        <th class="num">RSI</th>
+        <th class="num">Ultimo USDT</th>
+        <th class="num">24 h</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        detallado.map((h: any) => (
+          <tr>
+            <td data-label="Par" class="mono">{h.symbol}</td>
+            <td data-label="Senales">
+              <span style="display:flex; gap:4px; flex-wrap:wrap; justify-content:flex-end;">
+                {(h.setups ?? []).map((s: string) => (
+                  <span class={`chip ${setupClass(s)}`}>{s}</span>
+                ))}
+              </span>
+            </td>
+            <td data-label="RSI" class="num">{num(h.metrics?.rsi, 1)}</td>
+            <td data-label="Ultimo USDT" class="num">{price(h.last ?? h.metrics?.last)}</td>
+            <td data-label="24 h" class={`num ${signClass(h.change_pct)}`}>
+              {pct(h.change_pct, 2, true)}
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+{
+  hits.length === 0 && (
+    <div class="empty">
+      <div class="empty__title">— Sin senales en esta pasada</div>
+      <p class="empty__note">
+        El escaner reviso {todos.length} pares y no encontro setups con entrada valida.
+      </p>
+    </div>
+  )
+}
+
+<p class="muted" style="font-size:12px; margin-top:12px;">
+  {detallado.length} pares detallados · {hits.length} pares con senal informada de{" "}
+  {universo?.universe ?? todos.length} pares revisados.
+</p>

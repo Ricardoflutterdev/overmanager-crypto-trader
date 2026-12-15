@@ -1,0 +1,32 @@
+---
+interface Props {
+  symbol: string;
+  timestamp: string;
+  paper: boolean;
+}
+
+const { symbol, timestamp, paper } = Astro.props;
+---
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <div class="logo" aria-hidden="true">OM</div>
+    <div class="brand">
+      <span class="brand__name">Overmanager · Bot Cripto</span>
+      <span class="brand__sep" aria-hidden="true">/</span>
+      <span class="brand__crumb">{symbol}</span>
+    </div>
+    <div class="topbar__chips">
+      <span class="chip chip--live"><span class="dot dot--pulse"></span>En vivo</span>
+      {
+        paper ? (
+          <span class="chip chip--paper">Modo papel</span>
+        ) : (
+          <span class="chip chip--warn">Ejecucion real</span>
+        )
+      }
+      <span class="chip chip--symbol">{symbol}</span>
+      <span class="chip chip--paper mono">{timestamp}</span>
+    </div>
+  </div>
+</header>

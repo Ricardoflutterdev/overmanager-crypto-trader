@@ -1,0 +1,16 @@
+{
+  "name": "trading-bot-astro",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "start": "node ./dist/server/entry.mjs"
+  },
+  "dependencies": {
+    "astro": "^5.6.1",
+    "@astrojs/node": "^9.2.1"
+  }
+}

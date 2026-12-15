@@ -1,0 +1,31 @@
+---
+interface Props {
+  title: string;
+  tag?: string;
+  tagKind?: "paper" | "historical" | "market" | "simulated" | "warn" | "pass" | "block";
+  sub?: string;
+}
+
+const { title, tag, tagKind = "paper", sub } = Astro.props;
+
+const KIND_MAP: Record<string, string> = {
+  paper: "chip--paper",
+  historical: "chip--neutral",
+  market: "chip--symbol",
+  simulated: "chip--neutral",
+  warn: "chip--warn",
+  pass: "chip--pass",
+  block: "chip--block",
+};
+---
+
+<section class="card">
+  <div class="card__head">
+    <h2 class="card__title">{title}</h2>
+    {tag && <span class={`chip ${KIND_MAP[tagKind] ?? "chip--paper"}`}>{tag}</span>}
+  </div>
+  {sub && <p class="card__sub">{sub}</p>}
+  <div class="card__body">
+    <slot />
+  </div>
+</section>

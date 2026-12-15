@@ -1,0 +1,65 @@
+---
+import { num, pct } from "../lib/format";
+
+interface Props {
+  estrategia: any;
+  backtest: any;
+}
+
+const { estrategia, backtest } = Astro.props;
+const regla = estrategia?.regla ?? {};
+const wf = backtest?.walk_forward?.total ?? {};
+
+const titulo = `Cruce de medias ${regla.fast ?? "—"}/${regla.slow ?? "—"} con filtro de tendencia`;
+---
+
+<div class="stack-16">
+  <p class="card__sub" style="padding:0; margin-top:-4px;">{titulo}</p>
+
+  <div class="kv">
+    <span class="kv__k">EMAs</span>
+    <span class="kv__v">
+      {regla.fast ?? "—"} / {regla.slow ?? "—"} · cruce
+    </span>
+
+    <span class="kv__k">Objetivo</span>
+    <span class="kv__v">{regla.exit_r ?? "—"} R</span>
+
+    <span class="kv__k">Stop</span>
+    <span class="kv__v">
+      {regla.atr_mult ?? "—"}× ATR · max {regla.max_hold ?? "—"} barras
+    </span>
+
+    <span class="kv__k">Filtro de tendencia</span>
+    <span class="kv__v">MA {regla.trend_ma ?? "—"}</span>
+
+    <span class="kv__k">Riesgo por operacion</span>
+    <span class="kv__v">{backtest?.risk_pct ?? "—"} %</span>
+
+    <span class="kv__k">Comision por lado</span>
+    <span class="kv__v">{pct((backtest?.fee ?? 0) * 100, 3)}</span>
+  </div>
+
+  <div class="grid-3">
+    <div class="kpi">
+      <div class="kpi__label">Operaciones</div>
+      <div class="kpi__value">{num(estrategia?.operaciones ?? wf.n ?? 0, 0)}</div>
+      <div class="kpi__note muted">en la ventana medida</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi__label">Acierto</div>
+      <div class="kpi__value pos">{pct(estrategia?.win_rate ?? wf.win_rate ?? 0, 1)}</div>
+      <div class="kpi__note muted">operaciones ganadoras</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi__label">R medio</div>
+      <div class="kpi__value">{num(estrategia?.avg_R ?? wf.avg_R ?? 0, 4)}</div>
+      <div class="kpi__note muted">unidades de riesgo</div>
+    </div>
+  </div>
+
+  <p class="muted" style="font-size:12px;">
+    {estrategia?.nota ?? "Cifras medidas sobre el historico."} El detalle con comisiones,
+    drawdown y validacion walk-forward esta en la seccion de backtest.
+  </p>
+</div>

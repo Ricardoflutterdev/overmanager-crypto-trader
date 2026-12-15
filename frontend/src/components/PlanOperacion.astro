@@ -1,0 +1,84 @@
+---
+import { num, price, pct, rValue } from "../lib/format";
+
+interface Props {
+  plan: any;
+  size: any;
+  risk: any;
+}
+
+const { plan, size, risk } = Astro.props;
+const p = plan?.plan;
+
+const riesgoAbs = Math.abs(p?.risk_per_share ?? 0);
+const beneficioAbs = Math.abs((p?.target ?? 0) - (p?.entry ?? 0));
+const rr = riesgoAbs > 0 ? beneficioAbs / riesgoAbs : null;
+
+const rangoLow = p?.opening_range?.low;
+const rangoHigh = p?.opening_range?.high;
+---
+
+<div class="kv">
+  <span class="kv__k">Entrada</span>
+  <span class="kv__v">{price(p?.entry)} USDT</span>
+
+  <span class="kv__k">Stop</span>
+  <span class="kv__v">
+    {price(p?.stop)} USDT
+    <span class="neg">{-riesgoAbs ? num(-riesgoAbs, 2) : "—"}</span>
+  </span>
+
+  <span class="kv__k">Objetivo</span>
+  <span class="kv__v">
+    {price(p?.target)} USDT
+    <span class="pos">+{num(beneficioAbs, 2)}</span>
+  </span>
+
+  <span class="kv__k">Riesgo / Beneficio</span>
+  <span class="kv__v">
+    {rr ? `${num(rr, 2)} : 1` : "—"} · {p?.target_r ? `${num(p.target_r, 0)}R` : "—"}
+  </span>
+
+  <div class="kv__sep"></div>
+
+  <span class="kv__k">Hora de entrada</span>
+  <span class="kv__v">{p?.entry_time ?? "—"}</span>
+
+  <span class="kv__k">Regla de entrada</span>
+  <span class="kv__v">{p?.setup ?? "—"}</span>
+
+  <span class="kv__k">Rango de apertura</span>
+  <span class="kv__v">
+    {rangoLow !== undefined && rangoHigh !== undefined
+      ? `${price(rangoLow)} – ${price(rangoHigh)}`
+      : "—"}
+  </span>
+
+  <span class="kv__k">Cierre de la sesion</span>
+  <span class="kv__v">{p?.flat_by ?? "—"}</span>
+
+  <div class="kv__sep"></div>
+
+  <span class="kv__k">Cantidad</span>
+  <span class="kv__v">
+    {size?.qty ? `${num(size.qty, 5)} ${p?.symbol ?? ""}` : "—"}
+  </span>
+
+  <span class="kv__k">Notional</span>
+  <span class="kv__v">{size?.notional ? `${num(size.notional, 2)} USDT` : "—"}</span>
+
+  <span class="kv__k">Perdida maxima</span>
+  <span class="kv__v">
+    {risk?.max_loss_usdt !== undefined
+      ? `${num(risk.max_loss_usdt, 3)} USDT`
+      : "—"}
+  </span>
+
+  <span class="kv__k">ATR de referencia</span>
+  <span class="kv__v">{p?.atr ? num(p.atr, 2) : "—"}</span>
+</div>
+
+<p class="muted" style="margin-top:12px; font-size:12px;">
+  Tamano calculado sobre un capital de <span class="mono">{num(risk?.notional_usdt ?? 0, 2)} USDT</span>
+  con riesgo del <span class="mono">2 %</span> y stop obligatorio.
+</p>

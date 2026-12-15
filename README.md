@@ -10,7 +10,12 @@ riesgo y lo ejecuta en automático. Todo queda visible en un panel web en vivo.
 vive solo en el servidor, en un `.env` que está en `.gitignore`, y hay un auditor que
 revisa el árbol antes de cada publicación.
 
-Panel en vivo: https://n8n.207-180-234-18.sslip.io/webhook/dashboard-cripto
+Panel en vivo: <https://proyectosdealcatraz.com/traiding-bot.html>
+
+El frontend del panel es **Astro** (SSR): el HTML se arma en el servidor con el estado
+real del bot, así que el navegador no recibe ninguna credencial ni la dirección del
+servidor. El código del frontend está en [`frontend/`](frontend/) y el build estático
+publicable está en [`frontend/dist-static/`](frontend/dist-static/).
 
 ---
 
@@ -216,7 +221,46 @@ config.default.json      reglas de riesgo por defecto
 docs/ADAPTACION.md       qué se reusó del pack original y qué hubo que cambiar
 docs/RESULTADOS.md       las mediciones, con sus números
 results/                 los JSON y logs crudos de las mediciones
+frontend/                el panel en Astro (SSR) con su sistema visual
+frontend/src/components/ las secciones del panel: pipeline, plan, Monte Carlo, regla…
+frontend/src/styles/     los tokens del sistema visual (base cálida, acento ámbar)
+frontend/src/lib/        carga del estado real y formateo con convención LatAm
+frontend/src/middleware.ts cabeceras de seguridad (CSP estricta, sin CDN)
+frontend/dist-static/    build estático publicable en cualquier servidor web
 ```
+
+## El panel: Astro, sin CDN y sin fugas
+
+El frontend es una app **Astro en modo SSR**. Decisiones de diseño y de seguridad:
+
+- **El HTML se arma en el servidor** con el estado real del bot, de modo que el
+  navegador nunca ve la dirección del servidor, ni la API key, ni el estado interno.
+- **Cero dependencias externas en tiempo de ejecución**: las tipografías Inter y
+  JetBrains Mono están autoalojadas en `frontend/public/fonts/`, así que el panel no
+  hace ni una petición a un CDN. La CSP es estricta: `default-src 'self'`.
+- **Sistema visual propio**: base oscura cálida (`#0F0E0C`), un único acento ámbar
+  (`#E8A33D`), verde salija para lo positivo y terracota para lo negativo. Cifras en
+  monoespaciada con separador de miles y coma decimal.
+- **Responsive real** en cinco franjas (≥1280, 1024-1279, 768-1023, 480-767, <480). En
+  móvil las tablas de más de cuatro columnas se convierten en tarjetas apiladas.
+- **Estados no felices explícitos**: si no hay operaciones, si no hay curva de
+  patrimonio o si no hay historial, el panel lo dice; nunca rellena con ceros falsos.
+- **Cabeceras de seguridad** en `middleware.ts`: CSP, `X-Frame-Options: DENY`,
+  `nosniff`, `Referrer-Policy: no-referrer` y `Permissions-Policy`.
+
+Para levantarlo local:
+
+```bash
+cd frontend
+npm install
+BOT_STATE_URL=http://127.0.0.1:8898/api/state npm run build
+BOT_STATE_URL=http://127.0.0.1:8898/api/state PORT=8899 npm start
+# http://127.0.0.1:8899/traiding-bot.html
+```
+
+Para publicarlo en un vhost estático, `frontend/dist-static/` ya trae el HTML
+prerenderizado, las fuentes y el CSS, más un `nginx-snippet.conf` y los pasos para
+Hestia.
 
 ## Licencia
 

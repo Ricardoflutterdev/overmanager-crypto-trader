@@ -1,0 +1,57 @@
+---
+import { num, price, rValue, signClass } from "../lib/format";
+
+interface Props {
+  historial: any[];
+}
+
+const { historial } = Astro.props;
+const filas = (historial ?? []).slice(0, 12);
+---
+
+{
+  filas.length === 0 ? (
+    <div class="empty">
+      <div class="empty__title">— Sin historial disponible</div>
+      <p class="empty__note">
+        Todavia no hay dias con ruptura registrados por la regla en esta ventana.
+      </p>
+    </div>
+  ) : (
+    <div class="table-wrap">
+      <table class="table--stack">
+        <thead>
+          <tr>
+            <th>Fecha UTC</th>
+            <th>Hora</th>
+            <th class="num">Entrada</th>
+            <th class="num">Stop</th>
+            <th class="num">Objetivo</th>
+            <th class="num">R</th>
+          </tr>
+        </thead>
+        <tbody>
+          {filas.map((h: any) => {
+            const r = Number(h.r ?? 0);
+            const resultado = r > 0 ? "Objetivo" : r < 0 ? "Stop" : "Cierre";
+            return (
+              <tr>
+                <td data-label="Fecha UTC" class="mono">{h.date ?? "—"}</td>
+                <td data-label="Hora" class="mono dim">{h.time ?? "—"}</td>
+                <td data-label="Entrada" class="num">{price(h.entry)}</td>
+                <td data-label="Stop" class="num">{price(h.stop)}</td>
+                <td data-label="Objetivo" class="num">
+                  {price(h.target)}{" "}
+                  <span class={r > 0 ? "pos" : r < 0 ? "neg" : "muted"}>{resultado}</span>
+                </td>
+                <td data-label="R" class={`num ${signClass(r)}`}>
+                  {rValue(r)}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+}
