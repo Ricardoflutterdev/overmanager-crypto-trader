@@ -1,0 +1,29 @@
+# ---------------------------------------------------------------- SECRETS
+# Nunca versionar credenciales. El repo es PUBLICO.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+credentials.json
+service-account*.json
+
+# ---------------------------------------------------------------- ESTADO LOCAL
+# La papelera y el estado del dashboard son de esta maquina, no del repo
+state/
+!state/.gitkeep
+!state/results/
+*.log
+
+# ---------------------------------------------------------------- ENTORNO
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+node_modules/
+.DS_Store

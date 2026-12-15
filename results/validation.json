@@ -1,0 +1,235 @@
+{
+  "generated_at": "2026-12-15T17:55:15.050194",
+  "equity": 10.0,
+  "risk_pct": 1.0,
+  "fee": 0.001,
+  "multi_symbol": [
+    {
+      "symbol": "BTCUSDT",
+      "trades": 35,
+      "ret_pct": 1.403,
+      "end_equity": 10.1403,
+      "pf": 1.332,
+      "dd": 0.1983,
+      "win": 51.4,
+      "outcomes": {
+        "close": 35
+      }
+    },
+    {
+      "symbol": "ETHUSDT",
+      "trades": 41,
+      "ret_pct": -1.111,
+      "end_equity": 9.8889,
+      "pf": 0.812,
+      "dd": 0.2463,
+      "win": 48.8,
+      "outcomes": {
+        "close": 41
+      }
+    },
+    {
+      "symbol": "SOLUSDT",
+      "trades": 27,
+      "ret_pct": 0.919,
+      "end_equity": 10.0919,
+      "pf": 1.291,
+      "dd": 0.1279,
+      "win": 59.3,
+      "outcomes": {
+        "close": 27
+      }
+    },
+    {
+      "symbol": "BNBUSDT",
+      "trades": 40,
+      "ret_pct": -1.609,
+      "end_equity": 9.8391,
+      "pf": 0.686,
+      "dd": 0.3604,
+      "win": 35.0,
+      "outcomes": {
+        "close": 40
+      }
+    }
+  ],
+  "walk_forward": {
+    "log": [
+      {
+        "fold": 0,
+        "train": [
+          "2026-06-19",
+          "2026-08-16"
+        ],
+        "test": [
+          "2026-08-17",
+          "2026-09-15"
+        ],
+        "chosen": "ema21_55_1.5R_atr1.0",
+        "train_avgR": 0.1124,
+        "test_trades": 11,
+        "test_avgR": 0.2464
+      },
+      {
+        "fold": 1,
+        "train": [
+          "2026-07-18",
+          "2026-09-15"
+        ],
+        "test": [
+          "2026-09-16",
+          "2026-10-15"
+        ],
+        "chosen": "ema21_55_1.5R_atr1.0",
+        "train_avgR": 0.1977,
+        "test_trades": 13,
+        "test_avgR": 0.1695
+      },
+      {
+        "fold": 2,
+        "train": [
+          "2026-08-17",
+          "2026-10-15"
+        ],
+        "test": [
+          "2026-10-16",
+          "2026-11-14"
+        ],
+        "chosen": "ema21_55_1.5R_atr1.0",
+        "train_avgR": 0.2047,
+        "test_trades": 2,
+        "test_avgR": 0.4502
+      },
+      {
+        "fold": 3,
+        "train": [
+          "2026-09-16",
+          "2026-11-14"
+        ],
+        "test": [
+          "2026-11-15",
+          "2026-12-14"
+        ],
+        "chosen": "ema13_34_1.5R_atr1.0",
+        "train_avgR": 0.2461,
+        "test_trades": 0,
+        "test_avgR": 0
+      }
+    ],
+    "trades": 26,
+    "return_pct": 3.279,
+    "end_equity": 10.32785,
+    "pf": 2.59,
+    "dd": 0.0731,
+    "win": 61.5,
+    "outcomes": {
+      "close": 26
+    },
+    "gross": 0.59109,
+    "fees": 0.26323
+  },
+  "accounting": {
+    "start": 10.0,
+    "end": 10.14031,
+    "gross_total": 0.44461,
+    "fee_total": 0.30431,
+    "net_total": 0.1403,
+    "return_pct": 1.403,
+    "outcomes": {
+      "close": 35
+    },
+    "fee_pct_of_capital": 3.043,
+    "last10": [
+      {
+        "date": "2026-09-22",
+        "outcome": "close",
+        "R": 0.418,
+        "gross": 0.04196,
+        "fee": 0.01069,
+        "net": 0.03127,
+        "equity": 10.06731
+      },
+      {
+        "date": "2026-09-24",
+        "outcome": "close",
+        "R": -0.381,
+        "gross": -0.0384,
+        "fee": 0.00821,
+        "net": -0.04661,
+        "equity": 10.0207
+      },
+      {
+        "date": "2026-09-25",
+        "outcome": "close",
+        "R": -0.222,
+        "gross": -0.02225,
+        "fee": 0.00817,
+        "net": -0.03041,
+        "equity": 9.99028
+      },
+      {
+        "date": "2026-09-28",
+        "outcome": "close",
+        "R": 0.268,
+        "gross": 0.02672,
+        "fee": 0.00681,
+        "net": 0.01992,
+        "equity": 10.0102
+      },
+      {
+        "date": "2026-09-29",
+        "outcome": "close",
+        "R": 0.547,
+        "gross": 0.05475,
+        "fee": 0.00932,
+        "net": 0.04543,
+        "equity": 10.05563
+      },
+      {
+        "date": "2026-09-30",
+        "outcome": "close",
+        "R": 0.387,
+        "gross": 0.03892,
+        "fee": 0.00623,
+        "net": 0.03269,
+        "equity": 10.08832
+      },
+      {
+        "date": "2026-10-01",
+        "outcome": "close",
+        "R": 0.144,
+        "gross": 0.01457,
+        "fee": 0.00808,
+        "net": 0.00649,
+        "equity": 10.09481
+      },
+      {
+        "date": "2026-10-06",
+        "outcome": "close",
+        "R": 0.249,
+        "gross": 0.02517,
+        "fee": 0.01107,
+        "net": 0.0141,
+        "equity": 10.10891
+      },
+      {
+        "date": "2026-10-21",
+        "outcome": "close",
+        "R": 0.212,
+        "gross": 0.02142,
+        "fee": 0.00741,
+        "net": 0.01401,
+        "equity": 10.12292
+      },
+      {
+        "date": "2026-11-04",
+        "outcome": "close",
+        "R": 0.2,
+        "gross": 0.02026,
+        "fee": 0.00286,
+        "net": 0.0174,
+        "equity": 10.14031
+      }
+    ]
+  }
+}

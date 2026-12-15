@@ -1,0 +1,144 @@
+{
+  "symbol": "BTCUSDT",
+  "days": 180,
+  "fee": 0.001,
+  "train_range": [
+    "2026-06-19",
+    "2026-10-03"
+  ],
+  "test_range": [
+    "2026-10-04",
+    "2026-12-14"
+  ],
+  "results": [
+    {
+      "risk_pct": 1.0,
+      "kw": {
+        "fast": 21,
+        "slow": 55,
+        "exit_r": 3.0,
+        "atr_mult": 0.5,
+        "max_hold": 96,
+        "trend_ma": 20
+      },
+      "train": {
+        "n": 40,
+        "end_equity": 11.1998,
+        "ret_pct": 12.0,
+        "ret_pct_month": 3.228,
+        "max_dd_pct": 2.65,
+        "max_dd_usd": 0.2654,
+        "fees_usd": 0.5989,
+        "fees_pct": 5.99
+      },
+      "score": 1.2258,
+      "test": {
+        "n": 4,
+        "end_equity": 10.0705,
+        "ret_pct": 0.71,
+        "ret_pct_month": 0.293,
+        "max_dd_pct": 1.44,
+        "max_dd_usd": 0.1442,
+        "fees_usd": 0.0641,
+        "fees_pct": 0.64
+      }
+    },
+    {
+      "risk_pct": 2.0,
+      "kw": {
+        "fast": 21,
+        "slow": 55,
+        "exit_r": 3.0,
+        "atr_mult": 0.5,
+        "max_hold": 96,
+        "trend_ma": 20
+      },
+      "train": {
+        "n": 40,
+        "end_equity": 12.4944,
+        "ret_pct": 24.94,
+        "ret_pct_month": 6.443,
+        "max_dd_pct": 5.96,
+        "max_dd_usd": 0.5961,
+        "fees_usd": 1.2633,
+        "fees_pct": 12.63
+      },
+      "score": 3.1073,
+      "test": {
+        "n": 4,
+        "end_equity": 10.1374,
+        "ret_pct": 1.37,
+        "ret_pct_month": 0.57,
+        "max_dd_pct": 2.88,
+        "max_dd_usd": 0.2878,
+        "fees_usd": 0.1273,
+        "fees_pct": 1.27
+      }
+    },
+    {
+      "risk_pct": 5.0,
+      "kw": {
+        "fast": 21,
+        "slow": 55,
+        "exit_r": 3.0,
+        "atr_mult": 1.0,
+        "max_hold": 96,
+        "trend_ma": 20
+      },
+      "train": {
+        "n": 40,
+        "end_equity": 14.5279,
+        "ret_pct": 45.28,
+        "ret_pct_month": 11.039,
+        "max_dd_pct": 5.31,
+        "max_dd_usd": 0.5313,
+        "fees_usd": 1.6902,
+        "fees_pct": 16.9
+      },
+      "score": 8.384,
+      "test": {
+        "n": 4,
+        "end_equity": 10.1962,
+        "ret_pct": 1.96,
+        "ret_pct_month": 0.813,
+        "max_dd_pct": 3.34,
+        "max_dd_usd": 0.3341,
+        "fees_usd": 0.1588,
+        "fees_pct": 1.59
+      }
+    },
+    {
+      "risk_pct": 10.0,
+      "kw": {
+        "fast": 21,
+        "slow": 55,
+        "exit_r": 3.0,
+        "atr_mult": 1.0,
+        "max_hold": 96,
+        "trend_ma": 20
+      },
+      "train": {
+        "n": 40,
+        "end_equity": 20.4191,
+        "ret_pct": 104.19,
+        "ret_pct_month": 22.159,
+        "max_dd_pct": 11.17,
+        "max_dd_usd": 1.1171,
+        "fees_usd": 4.0317,
+        "fees_pct": 40.32
+      },
+      "score": 16.574,
+      "test": {
+        "n": 4,
+        "end_equity": 10.3722,
+        "ret_pct": 3.72,
+        "ret_pct_month": 1.534,
+        "max_dd_pct": 6.65,
+        "max_dd_usd": 0.6645,
+        "fees_usd": 0.3127,
+        "fees_pct": 3.13
+      }
+    }
+  ],
+  "n_reglas": 960
+}
