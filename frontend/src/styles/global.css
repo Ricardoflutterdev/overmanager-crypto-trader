@@ -293,6 +293,14 @@ p {
   flex: 0 0 6px;
 }
 
+/* La exencion legal va dentro del mismo banner: se lee antes que los numeros. */
+.banner__legal {
+  margin-top: var(--sp-4);
+  color: var(--text-3);
+  font-size: var(--fs-11);
+  line-height: 1.5;
+}
+
 /* ---------- Encabezado de panel ---------- */
 
 .panel-head {
