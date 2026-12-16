@@ -21,8 +21,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
     "Content-Security-Policy",
     [
       "default-src 'self'",
-      // Fuentes autoalojadas en /fonts: sin peticiones a terceros.
-      "font-src 'self'",
+      // Las fuentes van embebidas en base64 dentro del CSS: 'data:' es lo que
+      // permite el data URI, sin peticiones a /fonts ni a terceros.
+      "font-src 'self' data:",
       "style-src 'self' 'unsafe-inline'",
       // El panel es estatico: sin JS de terceros ni conexiones de datos.
       "script-src 'self'",

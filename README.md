@@ -224,6 +224,7 @@ results/                 los JSON y logs crudos de las mediciones
 frontend/                el panel en Astro (SSR) con su sistema visual
 frontend/src/components/ las secciones del panel: pipeline, plan, Monte Carlo, regla…
 frontend/src/styles/     los tokens del sistema visual (base cálida, acento ámbar)
+                         y `fonts-inline.css`: las tipografías como data URI
 frontend/src/lib/        carga del estado real y formateo con convención LatAm
 frontend/src/middleware.ts cabeceras de seguridad (CSP estricta, sin CDN)
 frontend/dist-static/    build estático publicable en cualquier servidor web
@@ -235,9 +236,14 @@ El frontend es una app **Astro en modo SSR**. Decisiones de diseño y de segurid
 
 - **El HTML se arma en el servidor** con el estado real del bot, de modo que el
   navegador nunca ve la dirección del servidor, ni la API key, ni el estado interno.
-- **Cero dependencias externas en tiempo de ejecución**: las tipografías Inter y
-  JetBrains Mono están autoalojadas en `frontend/public/fonts/`, así que el panel no
-  hace ni una petición a un CDN. La CSP es estricta: `default-src 'self'`.
+- **Un solo archivo, cero peticiones extra**: el CSS y las tipografías (Inter y
+  JetBrains Mono) van embebidos en el propio HTML —las fuentes como data URI en
+  base64—, así que el navegador hace **una** petición y no depende de rutas de
+  assets. Esto es lo que permite publicarlo detrás de un proxy o de un webhook
+  que no sirve `/assets` ni `/fonts`.
+- **Cero dependencias externas en tiempo de ejecución**: no hay ni una petición
+  a un CDN ni a un tercero. La CSP es estricta: `default-src 'self'` con
+  `font-src 'self' data:` para los data URI de las fuentes.
 - **Sistema visual propio**: base oscura cálida (`#0F0E0C`), un único acento ámbar
   (`#E8A33D`), verde salija para lo positivo y terracota para lo negativo. Cifras en
   monoespaciada con separador de miles y coma decimal.
@@ -259,8 +265,8 @@ BOT_STATE_URL=http://127.0.0.1:8898/api/state PORT=8899 npm start
 ```
 
 Para publicarlo en un vhost estático, `frontend/dist-static/` ya trae el HTML
-prerenderizado, las fuentes y el CSS, más un `nginx-snippet.conf` y los pasos para
-Hestia.
+prerenderizado (con el CSS y las fuentes embebidos), más un `nginx-snippet.conf`
+y los pasos para Hestia. No hacen falta rutas de assets: el HTML se sirve solo.
 
 ## Licencia
 
