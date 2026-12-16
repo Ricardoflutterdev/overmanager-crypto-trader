@@ -408,7 +408,7 @@ function bar(label,v,color){
 function row(k,v){return '<tr><td>'+esc(k)+'</td><td style="text-align:right"><b>'+esc(v)+'</b></td></tr>';}
 
 function load(){
-  fetch('https://n8n.207-180-234-18.sslip.io/webhook/estado-cripto')
+  fetch('https://n8n.207-180-234-18.sslip.io/webhook/estado-slZvFAaR-OCUL15wZxUiHBFF')
     .then(function(r){return r.json();}).then(render).catch(function(e){
     document.getElementById('hdr-sub').textContent = 'No se pudo leer el estado: '+e;
   });
