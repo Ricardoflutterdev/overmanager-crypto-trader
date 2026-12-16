@@ -1,0 +1,154 @@
+---
+import { num, pct, signClass } from "../lib/format";
+
+interface Props {
+  backtest: any;
+  hoy: any;
+}
+
+const { backtest, hoy } = Astro.props;
+
+const btc = backtest?.btc_full ?? {};
+const folds: any[] = backtest?.walk_forward?.folds ?? [];
+const simbolos: any[] = backtest?.multi_symbol ?? [];
+---
+
+<div class="stack-16">
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi__label">Operaciones</div>
+      <div class="kpi__value">{num(btc.n ?? 0, 0)}</div>
+      <div class="kpi__note muted">sobre {num(hoy?.trades ?? 0, 0)} hoy</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi__label">Aciertos</div>
+      <div class="kpi__value pos">{pct(btc.win_rate ?? 0, 1)}</div>
+      <div class="kpi__note muted">operaciones ganadoras</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi__label">Resultado mensual</div>
+      <div class="kpi__value pos">{pct(btc.ret_pct_month ?? 0, 2, true)}</div>
+      <div class="kpi__note muted">neto de comisiones</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi__label">Drawdown maximo</div>
+      <div class="kpi__value warn">{pct(btc.max_dd_pct ?? 0, 2)}</div>
+      <div class="kpi__note muted">{num(btc.max_dd_usd ?? 0, 2)} USDT</div>
+    </div>
+  </div>
+
+  <div class="kv">
+    <span class="kv__k">Riesgo por operacion</span>
+    <span class="kv__v">{num(backtest?.risk_pct ?? 0, 1)} %</span>
+
+    <span class="kv__k">R medio</span>
+    <span class="kv__v">{num(btc.avg_R ?? 0, 3)}</span>
+
+    <span class="kv__k">Resultado total</span>
+    <span class="kv__v pos">{pct(btc.ret_pct ?? 0, 2, true)}</span>
+
+    <span class="kv__k">Comisiones pagadas</span>
+    <span class="kv__v">
+      {num(btc.fees_usd ?? 0, 2)} USDT ({pct(btc.fees_pct ?? 0, 2)} del capital)
+    </span>
+
+    <span class="kv__k">Drawdown maximo</span>
+    <span class="kv__v">
+      {num(btc.max_dd_usd ?? 0, 2)} USDT ({pct(btc.max_dd_pct ?? 0, 2)})
+    </span>
+
+    <span class="kv__k">Generado</span>
+    <span class="kv__v">{backtest?.generated_at?.slice(0, 10) ?? "—"}</span>
+  </div>
+
+  <div>
+    <div class="bar__head">
+      <span
+        class="bar__label"
+        style="font-family:var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:.06em;"
+      >
+        Por par
+      </span>
+      <span class="mono dim" style="font-size:11px;">Walk-forward</span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="table--stack">
+        <thead>
+          <tr>
+            <th>Par</th>
+            <th class="num">Ops</th>
+            <th class="num">Aciertos</th>
+            <th class="num">% / mes</th>
+            <th class="num">Drawdown</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            simbolos.map((s: any) => (
+              <tr>
+                <td data-label="Par" class="mono">{s.symbol}</td>
+                <td data-label="Ops" class="num">{num(s.n ?? 0, 0)}</td>
+                <td data-label="Aciertos" class="num">{pct(s.win_rate ?? 0, 1)}</td>
+                <td data-label="% / mes" class={`num ${signClass(s.ret_pct_month)}`}>
+                  {pct(s.ret_pct_month ?? 0, 2, true)}
+                </td>
+                <td data-label="Drawdown" class="num warn">{pct(s.max_dd_pct ?? 0, 2)}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {
+    folds.length > 0 && (
+      <div>
+        <div class="bar__head">
+          <span
+            class="bar__label"
+            style="font-family:var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:.06em;"
+          >
+            Walk-forward por tramo
+          </span>
+          <span class="mono dim" style="font-size:11px;">{folds.length} tramos</span>
+        </div>
+        <div class="table-wrap">
+          <table class="table--stack">
+            <thead>
+              <tr>
+                <th>Tramo</th>
+                <th>Ventana</th>
+                <th class="num">Ops</th>
+                <th class="num">Resultado</th>
+              </tr>
+            </thead>
+            <tbody>
+              {folds.map((f: any) => (
+                <tr>
+                  <td data-label="Tramo" class="mono">{f.fold ?? "—"}</td>
+                  <td data-label="Ventana" class="mono dim">
+                    {(f.test ?? []).join(" → ")}
+                  </td>
+                  <td data-label="Ops" class="num">{num(f.n ?? 0, 0)}</td>
+                  <td data-label="Resultado" class={`num ${signClass(f.ret_pct)}`}>
+                    {pct(f.ret_pct ?? 0, 2, true)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    )
+  }
+
+  <div class="note">
+    <strong>Los numeros no estan contrastados con una operacion real.</strong> Son
+    mediciones de un backtest sobre datos de mercado publicos de Binance, con comisiones
+    y deslizamiento modelados. Con capital pequeno el costo de comisiones por ida y vuelta
+    (~0,2 %) domina el resultado: la mejor media medida ronda{" "}
+    <span class="mono">+2,7 %/mes</span>, no el 10 %/mes.
+  </div>
+</div>

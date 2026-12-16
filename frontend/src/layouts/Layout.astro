@@ -1,0 +1,36 @@
+---
+import "../styles/global.css";
+import "../styles/fonts-inline.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "Overmanager · Bot Cripto",
+  description = "Panel operativo de trading automatico de Bitcoin sobre Binance, en modo papel.",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0F0E0C" />
+    <title>{title}</title>
+    {/*
+      El panel se publica detras de un webhook de n8n, que no sirve las rutas
+      de assets. Por eso NO se enlaza ningun archivo externo: el CSS (global +
+      fuentes embebidas en base64) va dentro del propio HTML y el navegador
+      hace una sola peticion.
+    */}
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

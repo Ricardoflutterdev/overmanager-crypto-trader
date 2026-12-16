@@ -1,0 +1,124 @@
+---
+import { num, price, stampUTC } from "../lib/format";
+
+interface Props {
+  cartera: any;
+  curva: any[];
+  posiciones: any[];
+}
+
+const { cartera, curva, posiciones } = Astro.props;
+
+const equity = cartera?.equity_usdt ?? 0;
+const cash = cartera?.cash ?? 0;
+const start = cartera?.start_equity ?? equity;
+const realizado = cartera?.realized_pnl ?? 0;
+
+const posicionesValor = (posiciones ?? []).reduce(
+  (acc: number, pos: any) => acc + (pos?.notional ?? pos?.value ?? 0),
+  0,
+);
+
+const variacion = start > 0 ? ((equity - start) / start) * 100 : 0;
+const puntos = (curva ?? []).length;
+
+// Serie SVG generada en servidor: sin CDN y sin dependencias.
+const serie = (curva ?? [])
+  .map((p: any) => ({ x: p?.at, y: Number(p?.equity ?? 0) }))
+  .filter((p: any) => Number.isFinite(p.y));
+
+let path = "";
+let area = "";
+if (serie.length > 1) {
+  const ys = serie.map((p: any) => p.y);
+  const min = Math.min(...ys);
+  const max = Math.max(...ys);
+  const span = max - min || 1;
+  const W = 100;
+  const H = 34;
+  const pts = serie.map((p: any, i: number) => {
+    const x = (i / (serie.length - 1)) * W;
+    const y = H - ((p.y - min) / span) * H;
+    return `${x.toFixed(2)},${y.toFixed(2)}`;
+  });
+  path = `M ${pts.join(" L ")}`;
+  area = `${path} L ${W},${H} L 0,${H} Z`;
+}
+---
+
+<div class="stack-16">
+  <div class="split">
+    <div class="kv">
+      <span class="kv__k">Patrimonio</span>
+      <span class="kv__v">{num(equity, 2)} USDT</span>
+
+      <span class="kv__k">Efectivo</span>
+      <span class="kv__v">{num(cash, 2)} USDT</span>
+
+      <span class="kv__k">Valor de posiciones</span>
+      <span class="kv__v">{num(posicionesValor, 2)} USDT</span>
+
+      <span class="kv__k">Resultado realizado</span>
+      <span class="kv__v">
+        {num(realizado, 2)} USDT
+        <span class={realizado > 0 ? "pos" : realizado < 0 ? "neg" : "muted"}>
+          {realizado > 0 ? "+" : ""}{num(realizado, 2)}
+        </span>
+      </span>
+
+      <span class="kv__k">Desde el inicio</span>
+      <span class="kv__v">
+        <span class={variacion > 0 ? "pos" : variacion < 0 ? "neg" : "muted"}>
+          {variacion > 0 ? "+" : ""}{num(variacion, 2)} %
+        </span>
+      </span>
+    </div>
+
+    <div>
+      <div class="bar__head">
+        <span class="bar__label" style="font-family:var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:.06em;">
+          Serie de patrimonio
+        </span>
+        <span class="mono dim" style="font-size:11px;">{puntos} puntos</span>
+      </div>
+
+      {
+        path ? (
+          <svg
+            viewBox="0 0 100 34"
+            preserveAspectRatio="none"
+            style="width:100%; height:120px; display:block; border:1px solid var(--line); border-radius:var(--r-control); background:var(--surface-2);"
+            role="img"
+            aria-label="Serie de patrimonio del modo papel"
+          >
+            <path d={area} fill="#8FA86B" fill-opacity="0.12" />
+            <path d={path} fill="none" stroke="#8FA86B" stroke-width="1.2" vector-effect="non-scaling-stroke" />
+          </svg>
+        ) : (
+          <div class="empty">
+            <div class="empty__title">— Curva no disponible</div>
+            <p class="empty__note">
+              Todavia no hay suficientes puntos de la curva del modo papel.
+            </p>
+          </div>
+        )
+      }
+
+      <p class="muted" style="font-size:12px; margin-top:8px;">
+        {
+          (posiciones ?? []).length === 0
+            ? "Sin posiciones abiertas en este momento."
+            : `${(posiciones ?? []).length} posicion(es) abierta(s).`
+        }
+      </p>
+    </div>
+  </div>
+
+  {
+    curva?.length > 0 && (
+      <p class="mono dim" style="font-size:11px;">
+        Ultimo registro: {stampUTC(curva[curva.length - 1]?.at)}
+      </p>
+    )
+  }
+</div>

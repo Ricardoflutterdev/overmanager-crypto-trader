@@ -1,0 +1,93 @@
+---
+import { num, pct, verdictEs } from "../lib/format";
+
+interface Props {
+  timeMachine: any;
+}
+
+const { timeMachine } = Astro.props;
+const mc = timeMachine?.mc ?? {};
+const historia = timeMachine?.historia ?? {};
+
+const pTarget = (mc.p_target ?? 0) * 100;
+const pStop = (mc.p_stop ?? 0) * 100;
+const pNone = (mc.p_neither ?? 0) * 100;
+
+const notas: string[] = Array.isArray(timeMachine?.notas)
+  ? timeMachine.notas
+  : [];
+---
+
+<div class="stack-16">
+  <div class="bars">
+    <div>
+      <div class="bar__head">
+        <span class="bar__label">Objetivo primero</span>
+        <span class="bar__value pos">{pct(pTarget, 1)}</span>
+      </div>
+      <div class="bar__track">
+        <div class="bar__fill bar__fill--pos" style={`width:${Math.min(100, pTarget)}%`}></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="bar__head">
+        <span class="bar__label">Stop primero</span>
+        <span class="bar__value neg">{pct(pStop, 1)}</span>
+      </div>
+      <div class="bar__track">
+        <div class="bar__fill bar__fill--neg" style={`width:${Math.min(100, pStop)}%`}></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="bar__head">
+        <span class="bar__label">Ninguno antes del cierre</span>
+        <span class="bar__value warn">{pct(pNone, 1)}</span>
+      </div>
+      <div class="bar__track">
+        <div class="bar__fill bar__fill--warn" style={`width:${Math.min(100, pNone)}%`}></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="verdict">
+    <span class="verdict__tag">Veredicto con borde</span>
+    {verdictEs(timeMachine?.veredicto)}
+  </div>
+
+  <div class="kv">
+    <span class="kv__k">Simulaciones</span>
+    <span class="kv__v">{num(mc.replays ?? 0, 0)}</span>
+    <span class="kv__k">Semilla</span>
+    <span class="kv__v">{num(mc.seed ?? 0, 0)}</span>
+    <span class="kv__k">Barras restantes</span>
+    <span class="kv__v">{num(mc.bars_left ?? 0, 0)}</span>
+    <span class="kv__k">Cierre mediano</span>
+    <span class="kv__v">{num(mc.median_close ?? 0, 2)}</span>
+    <span class="kv__k">R medio</span>
+    <span class="kv__v">{num(mc.avg_R ?? 0, 3)}</span>
+  </div>
+
+  {
+    historia.sessions !== undefined && (
+      <div class="note note--accent">
+        <strong>Historia medida de la misma sesion.</strong>{" "}
+        {num(historia.sessions ?? 0, 0)} sesiones comparables,{" "}
+        {num(historia.triggered ?? 0, 0)} con ruptura, {num(historia.target ?? 0, 0)} cerraron
+        en objetivo y {num(historia.stop ?? 0, 0)} en stop. Resultado medio{" "}
+        <span class="mono">{num(historia.avg_R ?? 0, 3)} R</span>.
+      </div>
+    )
+  }
+
+  {
+    notas.length > 0 && (
+      <ul class="notes" style="margin:0; padding-left:18px;">
+        {notas.map((n) => (
+          <li>{n}</li>
+        ))}
+      </ul>
+    )
+  }
+</div>

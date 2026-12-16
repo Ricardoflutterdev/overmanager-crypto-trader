@@ -10,7 +10,150 @@ riesgo y lo ejecuta en automático. Todo queda visible en un panel web en vivo.
 vive solo en el servidor, en un `.env` que está en `.gitignore`, y hay un auditor que
 revisa el árbol antes de cada publicación.
 
-Panel en vivo: https://n8n.207-180-234-18.sslip.io/webhook/dashboard-cripto
+Panel en vivo (URL oficial): 
+<https://n8n.207-180-234-18.sslip.io/webhook/panel-9Ct-CskGA7LEp79FmPG2F_03>
+
+El frontend del panel es **Astro** (SSR): el HTML se arma en el servidor con el estado
+real del bot, así que el navegador no recibe ninguna credencial ni la dirección del
+servidor. El código del frontend está en [`frontend/`](frontend/) y el build estático
+publicable está en [`frontend/dist-static/`](frontend/dist-static/).
+
+---
+
+# ⚠️ AVISO — AVISO LEGAL Y EXENCIÓN DE RESPONSABILIDAD
+
+**LEA ESTE APARTADO ANTES DE USAR, COPIAR, EJECUTAR O DIFUNDIR ESTE PROYECTO.**
+
+## 1. Fines exclusivamente académicos
+
+Este repositorio, el bot que contiene, el panel web que lo acompaña y **todo el
+material asociado** (código, documentación, datos, gráficos, capturas, backtests,
+simulaciones, resultados medidos y cualquier otra cosa publicada aquí) se crean y
+se publican **exclusivamente con fines académicos, educativos, de investigación y
+de demostración técnica**.
+
+El material **NO es, y en ningún momento debe interpretarse como**:
+
+- una recomendación de inversión, ni de compra, venta o tenencia de ningún activo,
+  instrumento financiero, criptomoneda, token, par o derivado;
+- una oferta, promesa, invitación, sugerencia ni contrato de servicios de
+  inversión, gestión de cartera, asesoría financiera o intermediación;
+- consejo financiero, fiscal, legal, contable o tributario;
+- una garantía de rentabilidad, de resultados, de retorno ni de ausencia de pérdida;
+- una solicitud, oferta ni promoción de ningún producto o servicio financiero;
+- una sustitutiva del consejo de un asesor financiero, legal o fiscal habilitado;
+- una oferta dirigida a menores de edad ni a personas en situación de
+  vulnerabilidad económica.
+
+## 2. Riesgo: la pérdida de dinero es un resultado posible
+
+Operar con dinero real puede generar **pérdidas económicas**. Quien use este
+software para hacerlo:
+
+- **asume**, por sí mismo y **bajo su absoluta y completa responsabilidad**, el
+  riesgo total e íntegro de la operación, incluida la **pérdida total (100 %)**
+  del capital invertido;
+- acepta que puede incurrir en **pérdidas totales o parciales** por causas que
+  incluyen, sin limitarse a ellas: mercado adverso, gap de precio, slippage,
+  liquidez insuficiente, halting del par, cambios regulatorios, cortes de servicio,
+  interrupciones de red, errores de código, errores de configuración, errores de la
+  bolsa, fallos de la API, latencia, pérdida o duplicación de órdenes, rebalanceos
+  forzados, comisiones e impuestos, decisiones de terceros y, en general,
+  **cualquier** causa conocida o desconocida;
+- reconoce que **ningún resultado favorable pasado, simulación, backtest, curva o
+  métrica mostrada predice, garantiza ni implica resultado futuro alguno**;
+- reconoce que las simulaciones Monte Carlo, los walk-forward, las métricas de R,
+  el win rate, el drawdown y cualquier otro indicador de este proyecto **miden el
+  pasado y el modelo, nunca el futuro**.
+
+## 3. Modo papel: por defecto no se envía ninguna orden real
+
+**El sistema opera por defecto en MODO PAPEL.** En este modo **ninguna orden real
+se envía a Binance ni a ninguna otra bolsa**: las operaciones son sintéticas y se
+calculan localmente.
+
+Para que una orden **real** llegue a la bolsa se necesitan, **de forma conjunta y
+todas**: una API key válida, `paper: false` y la aprobación explícita del filtro de
+riesgo. **Ninguna cifra de este panel proviene de una cuenta con fondos reales**, y
+el propio panel lo advierte de forma visible.
+
+**AVISO ESPECÍFICO SOBRE EL MODO REAL:** si usted activa el modo real, el sistema
+puede enviar órdenes reales a la bolsa, con su propia API key y su propio capital,
+y **por tanto puede generar pérdidas económicas reales y directas**.
+
+## 4. Exención total de responsabilidad
+
+Al usar, copiar, ejecutar, auditar, estudiar o difundir este proyecto (total o
+parcialmente, con o sin modificaciones) usted **reconoce, acepta y agrees** de
+forma **voluntaria, informada, expresa e incondicional** que:
+
+1. **Asume bajo su absoluta, completa, exclusiva e incondicional responsabilidad
+   (sin límite en el monto, sin límite en el número de operaciones, sin límite en
+   el tiempo y sin límite en el tipo de daño) la totalidad de las consecuencias
+   económicas, jurídicas, fiscales, administrativas y reputacionales** que se
+   deriven de cualquier uso del material, incluido el uso real con fondos reales.
+2. **Exonera, libera y exonera de nuevo** (de forma total, absoluta, inequívoca,
+   irrevocable e incondicional) a los autores, mantenedores, contribuidores,
+   licenciadores, editores, operadores de la plataforma y a cualquier persona o
+   entidad que haya participado en la creación, publicación, alojamiento o
+   difusión de este proyecto, de **toda y cualquier reclamación, demanda, acción,
+   demanda judicial o extrajudicial, pérdida, daño, costo, gasto, cargo, multa,
+   sanción, impuesto, penalización o responsabilidad** de cualquier naturaleza,
+   con independencia de su monto, origen o duración, derive del uso del material
+   o del uso real con dinero real.
+3. **Reconoce** que los autores, mantenedores y licenciadores **no han compuesto,
+   no diseñado, no instalado, no probado, no auditado y no aprobado** la
+   configuración de las operaciones reales de ningún usuario, y que **el usuario es
+   el único responsable de la configuración, de las claves, de los límites de
+   riesgo y de cada orden que sale de su servidor**.
+4. **Reconoce** que el software se entrega **tal cual**, sin garantía de
+   funcionamiento, sin garantía de ausencia de errores y sin que exista ningún
+   compromiso de soporte, mantenimiento, corrección, actualización o
+   disponibilidad.
+5. **Renuncia** a reclamar por cualquier defecto, error, omisión, indisponibilidad
+   o rendimiento deficiente del material o de la plataforma que lo aloja.
+
+## 5. Riesgo de la bolsa y del mercado
+
+Binance y cualquier otra bolsa son entidades independientes de este proyecto. Sus
+servicios, sus precios, su disponibilidad, sus políticas y sus decisiones pueden
+cambiar en cualquier momento y sin aviso. **Este proyecto no tiene relación,
+vínculo, representación ni control alguno sobre Binance, sobre cualquier otra bolsa
+o sobre los mercados que se analizan.**
+
+## 6. Nada de esto es una auditoría ni una garantía
+
+Los resultados publicados (rentabilidad, número de operaciones, tasa de acierto, R
+medio, drawdown, comisiones, comparaciones entre pares y entre ventanas de
+walk-forward) son **mediciones sobre datos históricos y sobre un modelo**. No
+constituyen una auditoría de terceros, no han sido revisados por un auditor
+independiente y **no ofrecen ninguna garantía de que los resultados se repitan**.
+
+## 7. Obligación del usuario
+
+El usuario es el **único responsable** de:
+
+- decidir si usa el material y en qué condiciones;
+- cumplir con las **normas, las leyes y los reglamentos** que le apliquen en su
+  país, incluyendo, sin limitarse a ello, las relativas a mercados de activos
+  digitales, fiscalidad, lavado de activos y protección de datos;
+- mantener sus claves **en su servidor y fuera de este repositorio**;
+- mantener el sistema en **modo papel** mientras no haya evaluado, por su cuenta,
+  el riesgo asumido;
+- verificar de forma independiente cualquier dato que tome de este material.
+
+## 8. Aclaraciones
+
+Cualquier duda sobre el alcance de este aviso debe consultarse con un profesional
+independiente del área legal o financiera de la jurisdicción del usuario. **La
+lectura del código fuente, la ejecución del bot o la publicación de resultados no
+constituyen asesoramiento profesional de ningún tipo.**
+
+---
+
+*Este aviso es parte integral del proyecto y debe conservarse en cualquier copia,
+traducción, resumen, captura de pantalla, reprint, fork o republicación del
+material, total o parcial.*
 
 ---
 
@@ -216,7 +359,90 @@ config.default.json      reglas de riesgo por defecto
 docs/ADAPTACION.md       qué se reusó del pack original y qué hubo que cambiar
 docs/RESULTADOS.md       las mediciones, con sus números
 results/                 los JSON y logs crudos de las mediciones
+frontend/                el panel en Astro (SSR) con su sistema visual
+frontend/src/components/ las secciones del panel: pipeline, plan, Monte Carlo, regla…
+frontend/src/styles/     los tokens del sistema visual (base cálida, acento ámbar)
+                         y `fonts-inline.css`: las tipografías como data URI
+frontend/src/lib/        carga del estado real y formateo con convención LatAm
+frontend/src/middleware.ts cabeceras de seguridad (CSP estricta, sin CDN)
+frontend/dist-static/    build estático publicable en cualquier servidor web
 ```
+
+## El panel: Astro, sin CDN y sin fugas
+
+El frontend es una app **Astro en modo SSR**. Decisiones de diseño y de seguridad:
+
+- **El HTML se arma en el servidor** con el estado real del bot, de modo que el
+  navegador nunca ve la dirección del servidor, ni la API key, ni el estado interno.
+- **Un solo archivo, cero peticiones extra**: el CSS y las tipografías (Inter y
+  JetBrains Mono) van embebidos en el propio HTML —las fuentes como data URI en
+  base64—, así que el navegador hace **una** petición y no depende de rutas de
+  assets. Esto es lo que permite publicarlo detrás de un proxy o de un webhook
+  que no sirve `/assets` ni `/fonts`.
+- **Cero dependencias externas en tiempo de ejecución**: no hay ni una petición
+  a un CDN ni a un tercero. La CSP es estricta: `default-src 'self'` con
+  `font-src 'self' data:` para los data URI de las fuentes.
+- **Sistema visual propio**: base oscura cálida (`#0F0E0C`), un único acento ámbar
+  (`#E8A33D`), verde salija para lo positivo y terracota para lo negativo. Cifras en
+  monoespaciada con separador de miles y coma decimal.
+- **Responsive real** en cinco franjas (≥1280, 1024-1279, 768-1023, 480-767, <480). En
+  móvil las tablas de más de cuatro columnas se convierten en tarjetas apiladas.
+- **Estados no felices explícitos**: si no hay operaciones, si no hay curva de
+  patrimonio o si no hay historial, el panel lo dice; nunca rellena con ceros falsos.
+- **Cabeceras de seguridad** en `middleware.ts`: CSP, `X-Frame-Options: DENY`,
+  `nosniff`, `Referrer-Policy: no-referrer` y `Permissions-Policy`.
+
+Para levantarlo local:
+
+```bash
+cd frontend
+npm install
+BOT_STATE_URL=http://127.0.0.1:8898/api/state npm run build
+BOT_STATE_URL=http://127.0.0.1:8898/api/state PORT=8899 npm start
+# http://127.0.0.1:8899/traiding-bot.html
+```
+
+Para publicarlo en un vhost estático, `frontend/dist-static/` ya trae el HTML
+prerenderizado (con el CSS y las fuentes embebidos), más un `nginx-snippet.conf`
+y los pasos para Hestia. No hacen falta rutas de assets: el HTML se sirve solo.
+
+### Publicarlo detrás de un webhook (n8n)
+
+El panel se puede exponer con un webhook de n8n que llame al servidor Astro y
+responda con el HTML. Como el HTML es autocontenido, funciona detrás de un
+proxy cualquiera:
+
+```
+Webhook (GET, responseMode=responseNode)
+  -> HTTP Request  GET  http://<contenedor>:8899/traiding-bot.html
+  -> Respond to Webhook (text/html)
+```
+
+Dos detalles que importan:
+
+- El nodo Webhook **debe** llevar `"responseMode": "responseNode"`, si no n8n
+  devuelve los datos crudos de la entrada en vez del HTML procesado.
+- Conviene usar una **ruta con token aleatorio** en lugar de un nombre legible:
+  una ruta tipo `panel-<token>` no se puede enumerar con un diccionario.
+
+```bash
+# generar un token y una ruta
+python3 -c "import secrets; print('panel-' + secrets.token_urlsafe(18))"
+```
+
+Y en el nodo Respond to Webhook, las cabeceras de seguridad:
+
+```
+Content-Type: text/html; charset=utf-8
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'
+```
+
+> Nota: `font-src` necesita `data:` porque las fuentes van embebidas como data
+> URI. Si la CSP se queda en `font-src 'self'`, el navegador descarta las
+> tipografías y el panel se ve con la pila de sistema.
 
 ## Licencia
 

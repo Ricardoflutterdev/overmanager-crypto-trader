@@ -1,0 +1,108 @@
+---
+import { num, price, pct, signClass } from "../lib/format";
+
+interface Props {
+  steps: any;
+  plan: any;
+  size: any;
+  risk: any;
+  execution: any;
+  scan: any;
+}
+
+const { steps, plan, size, risk, execution, scan } = Astro.props;
+
+const setups: string[] = scan?.setups ?? [];
+const rsi = scan?.metricas?.rsi;
+const rsiPrev = scan?.metricas?.rsi_prev;
+
+const EJECUCION_BLOQUEADA =
+  /bloque|solo papel|simulad|no se (registro|env)/i.test(execution?.estado ?? "");
+
+interface Step {
+  n: string;
+  name: string;
+  detail: string;
+  state: "ok" | "warn" | "block";
+}
+
+const stepsData: Step[] = [
+  {
+    n: "01",
+    name: "Escanear",
+    detail: setups.length ? setups.join(" · ") : "sin setups",
+    state: setups.length ? "ok" : "warn",
+  },
+  {
+    n: "02",
+    name: "Plan",
+    detail: plan?.plan ? `entrada ${price(plan.plan.entry)}` : "sin plan",
+    state: plan?.plan ? "ok" : "warn",
+  },
+  {
+    n: "03",
+    name: "Time Machine",
+    detail: pct((steps?.time_machine?.mc?.p_target ?? 0) * 100, 1),
+    state: "ok",
+  },
+  {
+    n: "04",
+    name: "Tamano",
+    detail: size?.qty ? `${num(size.qty, 5)} ${plan?.plan?.symbol ?? ""}` : "—",
+    state: size?.qty ? "ok" : "warn",
+  },
+  {
+    n: "05",
+    name: "Riesgo",
+    detail: risk?.veredicto ?? "—",
+    state: /pass/i.test(risk?.veredicto ?? "") ? "ok" : "block",
+  },
+  {
+    n: "06",
+    name: "Ejecucion",
+    detail: EJECUCION_BLOQUEADA ? "ejecucion paper" : "registrada",
+    state: EJECUCION_BLOQUEADA ? "block" : "ok",
+  },
+];
+---
+
+<div class="stack-16">
+  <ol class="pipeline">
+    {
+      stepsData.map((s) => (
+        <li class="pipeline__step">
+          <span
+            class={`pipeline__marker ${
+              s.state === "ok"
+                ? "pipeline__marker--pass"
+                : s.state === "block"
+                  ? "pipeline__marker--block"
+                  : ""
+            }`}
+            aria-hidden="true"
+          />
+          <div class="pipeline__num">{s.n}</div>
+          <div class="pipeline__name">{s.name}</div>
+          <div class="pipeline__detail">{s.detail}</div>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <span class="chip chip--pass">Pass</span>
+    <span class="chip chip--block">Bloqueado</span>
+    <span class="chip chip--paper mono">RSI {num(rsi, 1)}</span>
+    {
+      rsiPrev !== undefined && rsiPrev !== null && (
+        <span class="chip chip--paper mono">prev {num(rsiPrev, 1)}</span>
+      )
+    }
+  </div>
+
+  <div class="note note--neg">
+    <strong>El filtro de riesgo aprobo el tamano.</strong> La ejecucion se mantiene en
+    papel: una orden real exige API key, <span class="mono">paper: false</span> y
+    aprobacion explicita del filtro de riesgo.
+  </div>
+</div>

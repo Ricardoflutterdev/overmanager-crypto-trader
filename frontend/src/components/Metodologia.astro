@@ -1,0 +1,42 @@
+---
+import { num } from "../lib/format";
+
+interface Props {
+  config: any;
+  pipeline: any;
+}
+
+const { config, pipeline } = Astro.props;
+
+const datos = pipeline?.steps?.datos ?? {};
+const sesionBarras = datos.barras_por_sesion ?? 288;
+const sesiones = datos.sesiones_completas ?? 0;
+---
+
+<div class="notes">
+  <p>
+    <strong>Adaptacion del motor original a Binance.</strong> El escaner, el gestor de
+    salida, el filtro de riesgo y el Time Machine se reutilizan; se sustituyo la fuente
+    de datos (Yahoo Finance y Alpaca no aplican a cripto) por la API publica de Binance.
+  </p>
+  <p>
+    <strong>Sesion de 24 horas.</strong> El mercado cripto opera 7x24, asi que una
+    "sesion" son {sesionBarras} barras de 5 minutos en UTC, no la sesion de 78 barras de
+    la NYSE. Se usan {sesiones} sesiones completas en la validacion historica.
+  </p>
+  <p>
+    <strong>Ejecucion simulada.</strong> El modo papel simula el precio y el tamano de la
+    orden contra el ultimo precio de Binance. Una orden real exige API key,{" "}
+    <span class="mono">paper: false</span> y que el filtro de riesgo la apruebe.
+  </p>
+  <p>
+    <strong>Costos modelados.</strong> Comision de {num(config?.fee_pct_per_side ?? 0, 3)} % por
+    lado y deslizamiento de {num(config?.slippage_pct ?? 0, 3)} %. En una cuenta pequena el
+    costo de ida y vuelta domina el resultado.
+  </p>
+  <p>
+    <strong>No es una prediccion.</strong> Las cifras del backtest son mediciones sobre
+    datos historicos publicos y no estan contrastadas con una operacion real. El panel no
+    ofrece recomendacion de inversion.
+  </p>
+</div>
