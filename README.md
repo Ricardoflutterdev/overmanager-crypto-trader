@@ -268,6 +268,44 @@ Para publicarlo en un vhost estático, `frontend/dist-static/` ya trae el HTML
 prerenderizado (con el CSS y las fuentes embebidos), más un `nginx-snippet.conf`
 y los pasos para Hestia. No hacen falta rutas de assets: el HTML se sirve solo.
 
+### Publicarlo detrás de un webhook (n8n)
+
+El panel se puede exponer con un webhook de n8n que llame al servidor Astro y
+responda con el HTML. Como el HTML es autocontenido, funciona detrás de un
+proxy cualquiera:
+
+```
+Webhook (GET, responseMode=responseNode)
+  -> HTTP Request  GET  http://<contenedor>:8899/traiding-bot.html
+  -> Respond to Webhook (text/html)
+```
+
+Dos detalles que importan:
+
+- El nodo Webhook **debe** llevar `"responseMode": "responseNode"`, si no n8n
+  devuelve los datos crudos de la entrada en vez del HTML procesado.
+- Conviene usar una **ruta con token aleatorio** en lugar de un nombre legible:
+  una ruta tipo `panel-<token>` no se puede enumerar con un diccionario.
+
+```bash
+# generar un token y una ruta
+python3 -c "import secrets; print('panel-' + secrets.token_urlsafe(18))"
+```
+
+Y en el nodo Respond to Webhook, las cabeceras de seguridad:
+
+```
+Content-Type: text/html; charset=utf-8
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'
+```
+
+> Nota: `font-src` necesita `data:` porque las fuentes van embebidas como data
+> URI. Si la CSP se queda en `font-src 'self'`, el navegador descarta las
+> tipografías y el panel se ve con la pila de sistema.
+
 ## Licencia
 
 MIT. El pack original `day-trader-skill` de Jakeschincariol también es MIT.
